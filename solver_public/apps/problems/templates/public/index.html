@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Problems &mdash; SolveSpace{% endblock %}
+{% block content %}
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-lg-9">
+      <h1 class="section-title">Problems</h1>
+      <p class="section-subtitle">Browse and review solutions</p>
+      <div id="problem-list" class="row">
+        {% for problem in problems %}
+        <div class="col-md-6 col-xl-4 mb-4 problem-card" data-completion="{{ problem.completion }}" data-tags='{{ problem.tags|tojson }}' data-difficulty="{{ problem.difficulty_rating or 0 }}">
+          <a href="{{ url_for('problems_blueprint.detail', contest_id=problem.contest_id, index=problem.problem_index) }}" style="text-decoration: none; color: inherit;">
+            <div class="card p-3 h-100">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="tag" style="margin-bottom: 0;">{{ problem.contest_id }}{{ problem.problem_index }}</span>
+                {% if problem.difficulty_rating %}
+                  {% set diff = 'easy' if problem.difficulty_rating < 1200 else ('medium' if problem.difficulty_rating < 1600 else 'hard') %}
+                  <span class="badge-difficulty badge-{{ diff }}" style="line-height: 1.4;">{{ problem.difficulty_rating }}</span>
+                {% endif %}
+              </div>
+              <h5 style="font-weight: 600; font-size: 1rem;">{{ problem.title }}</h5>
+              <div>
+                {% if problem.completion == 'completed' %}
+                  <span class="badge-difficulty badge-easy" style="font-size: 0.7rem;">Completed</span>
+                {% elif problem.completion == 'in_progress' %}
+                  <span class="badge-difficulty badge-medium" style="font-size: 0.7rem;">In Progress</span>
+                {% else %}
+                  <span class="badge-difficulty" style="background: rgba(136,136,160,0.15); color: var(--text-secondary); font-size: 0.7rem;">Incomplete</span>
+                {% endif %}
+              </div>
+            </div>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="col-lg-3">
+      <div class="card p-3" style="position: sticky; top: 80px;">
+        <h6 style="font-weight: 600; margin-bottom: 1rem;">Filters</h6>
+        <div class="mb-3">
+          <label style="font-size: 0.82rem; color: var(--text-secondary); display: block; margin-bottom: 0.3rem;">Completion</label>
+          {% for key, label in [('completed','Completed'), ('in_progress','In Progress'), ('incomplete','Incomplete')] %}
+          <label class="d-block" style="font-size: 0.85rem; cursor: pointer;"><input type="checkbox" class="filter-completion" value="{{ key }}" {{ 'checked' if key == 'completed' else '' }}> {{ label }}</label>
+          {% endfor %}
+        </div>
+        <div class="mb-3">
+          <label style="font-size: 0.82rem; color: var(--text-secondary); display: block; margin-bottom: 0.3rem;">Topic</label>
+          <div id="topic-filters">
+            {% for tag in all_tags %}
+            <label class="d-block" style="font-size: 0.85rem; cursor: pointer;"><input type="checkbox" class="filter-topic" value="{{ tag }}" checked> {{ tag }}</label>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="mb-3">
+          <label style="font-size: 0.82rem; color: var(--text-secondary); display: block; margin-bottom: 0.3rem;">Difficulty</label>
+          <div class="d-flex" style="gap: 4px;">
+            <input type="number" id="diff-min" class="form-control form-control-sm" placeholder="Min" style="width: 48%;">
+            <span style="color: var(--text-secondary); align-self: center;">—</span>
+            <input type="number" id="diff-max" class="form-control form-control-sm" placeholder="Max" style="width: 48%;">
+          </div>
+        </div>
+        <button id="clear-filters" class="btn-outline-accent btn-sm btn-block" style="font-size: 0.8rem;">Clear Filters</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+function applyFilters() {
+  const comps = Array.from(document.querySelectorAll('.filter-completion:checked')).map(c => c.value);
+  const topics = Array.from(document.querySelectorAll('.filter-topic:checked')).map(c => c.value);
+  const dMin = parseInt(document.getElementById('diff-min').value) || 0;
+  const dMax = parseInt(document.getElementById('diff-max').value) || 9999;
+  document.querySelectorAll('.problem-card').forEach(card => {
+    const completion = card.dataset.completion;
+    let cardTags = []; try { cardTags = JSON.parse(card.dataset.tags); } catch(e) {}
+    const diff = parseInt(card.dataset.difficulty) || 0;
+    card.style.display = (comps.length===0||comps.includes(completion)) && (topics.length===0||cardTags.some(t=>topics.includes(t))) && diff>=dMin && diff<=dMax ? '' : 'none';
+  });
+}
+document.querySelectorAll('.filter-completion, .filter-topic').forEach(el => el.addEventListener('change', applyFilters));
+['diff-min','diff-max'].forEach(id => document.getElementById(id).addEventListener('input', applyFilters));
+document.getElementById('clear-filters').addEventListener('click', () => {
+  document.querySelectorAll('.filter-completion').forEach(c => c.checked = false);
+  document.querySelectorAll('.filter-topic').forEach(c => c.checked = true);
+  document.getElementById('diff-min').value = ''; document.getElementById('diff-max').value = '';
+  applyFilters();
+});
+</script>
+{% endblock %}
