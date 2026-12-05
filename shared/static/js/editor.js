@@ -42,7 +42,10 @@
       });
     };
     btn.addEventListener('click', handler);
-    input.addEventListener('keydown', function(e) { if (e.key === 'Enter') btn.click(); });
+    input.addEventListener('keydown', function(e) {
+      // An IME confirms a candidate with Enter; ignore that keystroke.
+      if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) btn.click();
+    });
     openModal('#newfile-modal');
     setTimeout(function() { input.focus(); }, 300);
   }
@@ -103,7 +106,7 @@
   }
 
   function renderTabs() {
-    tabsEl.innerHTML = '';
+    tabsEl.replaceChildren();
     files.forEach(function(f) {
       var tab = document.createElement('div');
       tab.className = 'file-tab' + (f.filename === activeFile ? ' active' : '');

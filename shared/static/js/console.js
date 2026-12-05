@@ -172,7 +172,7 @@
     if (mem != null) document.getElementById('modal-result-memory-val').textContent = mem > 1024 ? (mem/1024).toFixed(1) + ' MB' : mem + ' KB';
 
     var tbody = document.getElementById('modal-result-body');
-    tbody.innerHTML = '';
+    tbody.replaceChildren();
     var comparison = document.getElementById('modal-result-comparison');
     tbody.onclick = function(e) {
       var btn = e.target.closest('.output-btn');
