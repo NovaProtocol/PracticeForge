@@ -7,6 +7,7 @@ import signal
 import subprocess
 import sys
 import time
+from contextlib import suppress
 
 import pymysql
 from pymysql.cursors import DictCursor
@@ -197,10 +198,8 @@ def _kill_sandbox(proc: subprocess.Popen) -> None:
     try:
         os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
     except (ProcessLookupError, PermissionError, OSError):
-        try:
+        with suppress(Exception):
             proc.kill()
-        except Exception:
-            pass
 
 
 def _run_sandboxed(cmd: list, timeout: int) -> dict:

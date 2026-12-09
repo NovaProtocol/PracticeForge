@@ -8,30 +8,20 @@
 
 A private competitive-programming practice workspace.
 
-I use this to practise for algorithm contests. It collects problems, keeps my solutions next to the
-problem statement, and runs submitted code against the official test cases so I can see which
-attempts actually pass before I move on.
-
-The point is to remove every reason not to practise. If setting up a problem takes longer than
-solving it, the practice does not happen.
+It collects problems, keeps solutions next to the problem statement, and runs submitted code
+against the official test cases.
 
 ## What it does
 
-**A problem library that builds itself.** A scraper pulls problems and their test cases straight into
-the database, so the workspace fills up without anyone hand-copying statements. Statements are
-enriched with worked-through hints and reference solutions, which is what makes a problem worth
-revisiting weeks later when the original attempt has been forgotten.
+A scraper pulls problems and their test cases into the database. Statements can carry hints and
+reference solutions.
 
-**Code runs somewhere harmless.** Submitted code is executed inside an isolated sandbox with a hard
-memory cap, a CPU time limit, no network access, and a ceiling on process count. A runaway loop or an
-accidental infinite allocation becomes a failed test case rather than a dead machine. This is the
-part worth trusting: it is the reason it is safe to run code that is known to be broken.
+Submitted code runs in an isolated sandbox with a memory cap, a CPU time limit, no network access
+and a process-count ceiling. A runaway loop fails the test case instead of the machine.
 
-**An editor and a run button.** Write an attempt next to the problem, run it against the official
-cases, and get a verdict per case. No switching windows, no re-uploading a file.
+An editor runs an attempt against the official cases and reports a verdict per case.
 
-**Progress you can look at.** Solutions are kept per problem, so it is clear at a glance what has
-been solved and what has not, and which problems are worth another attempt.
+Solutions are kept per problem, so solved and unsolved are visible at a glance.
 
 ## Running it
 
@@ -41,8 +31,7 @@ export DEPLOYMENT_TYPE=DEBUG MYSQL_PASS=<pw> API_TOKEN=<token> ACCESS_CODE=<code
 docker compose up -d --build
 ```
 
-Leaving the enrichment settings blank runs the workspace without generated hints, which is fine if
-you only want to solve problems.
+Leaving the enrichment settings blank runs it without generated hints.
 
 ## Documentation
 
