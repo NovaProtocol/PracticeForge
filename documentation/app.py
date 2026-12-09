@@ -3,12 +3,12 @@ from __future__ import annotations
 import datetime
 import logging
 import os
-
-from shared.middleware import CacheControlMiddleware
 from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse, JSONResponse
+
+from shared.middleware import CacheControlMiddleware
 
 SITE_DIR = Path(__file__).resolve().parent / "site"
 
