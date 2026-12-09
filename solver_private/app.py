@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import importlib.util
 import logging
 import sys
 from contextlib import asynccontextmanager
@@ -15,12 +16,7 @@ from shared.config import get_config, shared_static_dir, shared_templates_dir
 from shared.errors import install_error_handlers
 from shared.middleware import CacheControlMiddleware, RequestIDMiddleware
 
-try:
-    import structlog  # type: ignore
-
-    _HAS_STRUCTLOG = True
-except ImportError:
-    _HAS_STRUCTLOG = False
+_HAS_STRUCTLOG = importlib.util.find_spec("structlog") is not None
 
 
 def _configure_logging() -> None:

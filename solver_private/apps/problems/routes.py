@@ -11,7 +11,13 @@ from fastapi.responses import HTMLResponse
 
 from apps.templating import templates
 from shared.db import query as raw_query
-from shared.models import get_problem, get_problem_submissions, get_solution, get_solution_results, load_code
+from shared.models import (
+    get_problem,
+    get_problem_submissions,
+    get_solution,
+    get_solution_results,
+    load_code,
+)
 
 router = APIRouter(tags=["problems"])
 
